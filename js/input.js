@@ -201,7 +201,8 @@ const Input = (() => {
       api.spray = false;
       api.send('HELLO');
       api.send('SENSORS');
-      api.onStatus('ESP32 connected. In menus: tap = next, hold = select.');
+      api.send('MODE menu');
+      api.onStatus('ESP32 connected. Connect once — selecting any game switches modes automatically.');
     } catch (err) {
       api.onStatus(`Could not connect to the ESP32 (${err.message}). Check it is on and try again.`);
     }

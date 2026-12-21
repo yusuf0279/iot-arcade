@@ -1,16 +1,17 @@
 // One scoring scale for every game: each is worth up to 1000 points.
-// A player's total is their best score in all six games (Quickdraw, Capy Hop, Nova Squadron,
-// plus the Spray Wall games Circle, Whack and Pong) — max 6000.
+// A player's total is their best score in all seven games (Quickdraw, Capy Hop, Nova Squadron,
+// Capy Chomp, plus the Spray Wall games Circle, Whack and Pong) — max 7000.
 const Scores = (() => {
   const KEY = 'iot-arcade-scores';
   const NOVA_KEY = 'novaSquadron.board.v2';   // Nova Squadron keeps its own list of runs
-  const GAME_IDS = ['quickdraw', 'lantern', 'nova', 'circle', 'whack', 'pong'];
+  const GAME_IDS = ['quickdraw', 'lantern', 'nova', 'chomp', 'circle', 'whack', 'pong'];
 
   // raw result -> points. Change these to make a game harder or easier to max out.
   const RULES = {
     quickdraw: (ms) => (650 - ms) * 2,       // 150 ms average or faster = 1000
     lantern: (reeds) => reeds * 40,          // 25 reeds = 1000
     nova: (score) => score / 10,             // 10,000 in Nova = 1000
+    chomp: (score) => score / 5,             // 5,000 in Capy Chomp = 1000
     circle: (accuracy) => accuracy * 10,     // 100% circle accuracy = 1000
     whack: (hits) => hits * 50,              // 20 whacks = 1000
     pong: (pts) => pts,                      // win points (1000 - seconds*12 - conceded*60) = 1000 max

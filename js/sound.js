@@ -41,5 +41,10 @@ const Sound = (() => {
     point: () => tone(880, 1320, 0.12),
     draw: () => tone(520, 520, 0.25, 'sawtooth', 0.07),
     bad: () => tone(220, 60, 0.35, 'sawtooth', 0.08),
+    chomp: (n) => (n % 2 ? tone(330, 260, 0.05, 'square', 0.03) : tone(260, 330, 0.05, 'square', 0.03)),
+    power: () => tone(200, 800, 0.3, 'sawtooth', 0.06),
+    gulp: () => tone(300, 1200, 0.15, 'square', 0.06),
+    die: () => tone(600, 50, 0.9, 'sawtooth', 0.08),
+    clear: () => tone(500, 1500, 0.4),
   };
 })();

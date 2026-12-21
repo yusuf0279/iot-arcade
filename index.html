@@ -6,7 +6,7 @@
   <title>IoT Arcade</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M9 0 3 9h4l-1 7 7-10H9z' fill='%23ffb84d'/></svg>">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <link rel="stylesheet" href="style.css?v=20261221a">
 </head>
 <body>
   <main>
@@ -50,7 +50,7 @@
             <li>Install the <b>Arduino IDE</b>.</li>
             <li>File &gt; Preferences &gt; Additional boards manager URLs, paste:<code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
             <li>Boards Manager: install <b>esp32 by Espressif Systems</b>.</li>
-            <li>Open <code>quickdraw/firmware/quickdraw/quickdraw.ino</code>.</li>
+            <li>Open <code>firmware/iot_arcade_all/iot_arcade_all.ino</code> (one sketch for every game).</li>
             <li>Choose the board: <b>ESP32 Dev Module</b>, or <b>ESP32C3 Dev Module</b> with <b>USB CDC On Boot</b> enabled.</li>
             <li>Choose the port and click <b>Upload</b>. If it stays on "Connecting", hold BOOT.</li>
           </ol>
@@ -69,6 +69,8 @@
             <tr><td>Quickdraw</td><td>click</td><td>flick</td></tr>
             <tr><td>Capy Hop</td><td>click or push up</td><td>flick</td></tr>
             <tr><td>Nova Squadron</td><td>fly, click to pulse</td><td>tilt, flick to pulse</td></tr>
+            <tr><td>Capy Chomp</td><td>push to steer</td><td>tilt left, right, forward, back</td></tr>
+            <tr><td>Spray / Circle / Whack / Pong</td><td>move reticle, hold click to spray/hit</td><td>tilt reticle, hold click (or optional camera LED)</td></tr>
           </table>
           <p>Hold the click for 3 seconds to pause. Keep the stick and board still while connecting: that position becomes the centre.</p>
 
@@ -104,12 +106,12 @@
       <span id="status" role="status">Keyboard ready. Press a button on a controller to use it.</span>
     </div>
   </main>
-  <script src="js/input.js?v=20261220b"></script>
-  <script src="js/scores.js?v=20261220b"></script>
-  <script src="js/sound.js?v=20261220b"></script>
-  <script src="js/games.js?v=20261220b"></script>
-  <script src="js/pilot.js?v=20261220b"></script>
-  <script src="js/menu.js?v=20261220b"></script>
-  <script src="js/main.js?v=20261220b"></script>
+  <script src="js/input.js?v=20261221a"></script>
+  <script src="js/scores.js?v=20261221a"></script>
+  <script src="js/sound.js?v=20261221a"></script>
+  <script src="js/games.js?v=20261221a"></script>
+  <script src="js/pilot.js?v=20261221a"></script>
+  <script src="js/menu.js?v=20261221a"></script>
+  <script src="js/main.js?v=20261221a"></script>
 </body>
 </html>

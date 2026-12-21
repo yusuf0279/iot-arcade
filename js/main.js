@@ -1,8 +1,20 @@
 // Screens: menu -> pilot check-in (first game only) -> game (canvas, or embedded page) -> game over.
 // "pause" and "over" are the same kind of list, so every input works the same way.
+const stageEl = document.getElementById('stage');
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 const frameEl = document.getElementById('embed');
+
+function enterFullscreen() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = stageEl.requestFullscreen || stageEl.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(stageEl)).catch(() => {});
+}
+function exitFullscreen() {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+}
 
 const state = { screen: 'menu', choice: 0, item: 0, board: 0, game: null, meta: null, saved: '', lock: 0, back: 'menu' };
 
@@ -74,9 +86,15 @@ frameEl.addEventListener('load', () => {
 function start(meta) {
   state.meta = meta;
   if (!meta.noPilot && !Pilot.current) return checkIn(() => start(meta));
-  if (meta.href) return openEmbedded(meta);
+  enterFullscreen();
+  if (meta.href) {
+    openEmbedded(meta);
+    Input.send(`MODE ${meta.id}`);
+    return;
+  }
   state.game = meta.create();
   go('game');
+  Input.send(`MODE ${meta.id}`);
 }
 
 function pause() {
@@ -104,7 +122,9 @@ function resume() {
 
 function toMenu() {
   if (!frameEl.hidden) closeEmbedded();
+  exitFullscreen();
   go('menu');
+  Input.send('MODE menu');
 }
 
 function finishGame() {
@@ -115,7 +135,7 @@ function finishGame() {
     const earned = Scores.points(meta.id, game.score);
     Scores.add(meta.id, { name: pilot.name, id: pilot.id, score: game.score, ...game.extra });
     game.result = `${earned} / 1000 points  (${game.raw || game.result})`;
-    state.saved = `Your total: ${Scores.player(pilot.id).total} / 6000`;
+    state.saved = `Your total: ${Scores.player(pilot.id).total} / 7000`;
   }
   Sound.select();
   go('over');
@@ -206,8 +226,9 @@ function updateMenu(presses) {
     } else if (p.action === 'up' || p.action === 'down') {
       // the ESP32 only has "tap = next", so it steps through everything
       if (p.device === 'esp32') state.choice = (state.choice + 1) % count;
-      else if (state.choice < scores) state.choice = (state.choice + 4) % scores;   // 4 x 2 cabinet grid
-      else state.choice = 4 + (state.choice - scores);                              // buttons -> bottom row
+      else if (state.choice < 5) state.choice = 5 + Math.min(3, state.choice);       // top row (5) -> bottom row (4)
+      else if (state.choice < scores) state.choice = state.choice - 5;                // bottom row (4) -> top row (5)
+      else state.choice = 5 + Math.min(3, state.choice - scores);                     // buttons -> bottom row
     } else if (p.action === 'a') pick = state.choice;
     if (p.action === 'left' || p.action === 'right' || p.action === 'up' || p.action === 'down') Sound.move();
     if (pick === sound) toggleSound();
@@ -248,25 +269,25 @@ function drawList() {
 // one table: each player's best in every game, and the total
 function drawBoard() {
   text(ctx, 'HIGH SCORES', W / 2, 46, 38, COLORS.accent);
-  // six games (three arcade + three Spray Wall) plus the total
-  const columns = [['Quick', 438], ['Hop', 506], ['Nova', 574], ['Circle', 648], ['Whack', 726], ['Pong', 798], ['Total', 900]];
-  text(ctx, 'Player', 44, 94, 14, COLORS.dim, 'left');
-  text(ctx, 'ID', 176, 94, 14, COLORS.dim, 'left');
+  // seven games (four arcade + three Spray Wall) plus the total
+  const columns = [['Quick', 392], ['Hop', 448], ['Nova', 506], ['Chomp', 574], ['Circle', 640], ['Whack', 710], ['Pong', 776], ['Total', 900]];
+  text(ctx, 'Player', 42, 94, 14, COLORS.dim, 'left');
+  text(ctx, 'ID', 152, 94, 14, COLORS.dim, 'left');
   columns.forEach(([label, x]) => text(ctx, label, x, 94, 14, COLORS.cool, 'right'));
-  const ids = ['quickdraw', 'lantern', 'nova', 'circle', 'whack', 'pong'];
+  const ids = ['quickdraw', 'lantern', 'nova', 'chomp', 'circle', 'whack', 'pong'];
   const rows = Scores.table().slice(0, 10);
   if (!rows.length) text(ctx, 'No scores yet. Play a game to set the first one.', W / 2, H / 2, 22, COLORS.dim);
   rows.forEach((row, i) => {
     const y = 128 + i * 34;
-    text(ctx, `${i + 1}.`, 34, y, 18, COLORS.dim, 'right');
-    text(ctx, row.name, 44, y, 17, COLORS.text, 'left');
-    text(ctx, row.id, 176, y, 15, COLORS.dim, 'left');
+    text(ctx, `${i + 1}.`, 32, y, 17, COLORS.dim, 'right');
+    text(ctx, row.name, 42, y, 16, COLORS.text, 'left');
+    text(ctx, row.id, 152, y, 14, COLORS.dim, 'left');
     ids.forEach((id, g) => {
-      text(ctx, String(row.best[id] ?? '-'), columns[g][1], y, 16, COLORS.text, 'right');
+      text(ctx, String(row.best[id] ?? '-'), columns[g][1], y, 15, COLORS.text, 'right');
     });
-    text(ctx, String(row.total), columns[6][1], y, 19, COLORS.accent, 'right');
+    text(ctx, String(row.total), columns[7][1], y, 18, COLORS.accent, 'right');
   });
-  text(ctx, 'Each game is worth up to 1000 (max 6000).  Select, Back or the ESP32 button: main menu', W / 2, H - 22, 16, COLORS.dim);
+  text(ctx, 'Each game is worth up to 1000 (max 7000).  Select, Back or the ESP32 button: main menu', W / 2, H - 22, 16, COLORS.dim);
 }
 
 function frame(dt) {
