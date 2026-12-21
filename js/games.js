@@ -880,5 +880,4 @@ const GAMES = [
   { id: 'circle', name: 'Circle', about: 'One-try circle accuracy test.', href: 'spray/', query: '&game=circle', lowWins: false, unit: '%' },
   { id: 'whack', name: 'Whack', about: '20 second whack-a-mole.', href: 'spray/', query: '&game=whack', lowWins: false, unit: ' hits' },
   { id: 'pong', name: 'Pong', about: 'Beat the CPU to 5 points.', href: 'spray/', query: '&game=pong', lowWins: false, unit: '' },
-  { id: 'gallery', name: 'Gallery', about: 'Drawings saved from the Spray Wall.', href: 'spray/gallery.html', noPilot: true, lowWins: false, unit: '' },
 ];

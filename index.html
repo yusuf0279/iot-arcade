@@ -4,33 +4,121 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IoT Arcade</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M9 0 3 9h4l-1 7 7-10H9z' fill='%23ffb84d'/></svg>">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261221a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M9 0 3 9h4l-1 7 7-10H9z' fill='%23ffb238'/></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261221b">
 </head>
 <body>
-  <main>
-    <div id="stage">
-      <canvas id="screen" width="960" height="540" tabindex="0"
+  <header id="topbar">
+    <div class="tb-left">
+      <button id="brandbtn" class="tb-brand" type="button" title="Back to Arcade Menu">
+        <span class="tb-bolt">&#9889;</span>
+        <span>IOT ARCADE</span>
+      </button>
+      <button id="pilotbtn" class="tb-chip" type="button" title="Check in or switch pilot">
+        <span class="dot dot-dim" id="pilot-dot"></span>
+        <span id="pilot-label">Pilot: Guest</span>
+      </button>
+    </div>
+
+    <div class="tb-right">
+      <button id="menubtn" class="tb-btn" type="button" hidden>&#9776; Menu</button>
+      <button id="scoresbtn" class="tb-btn" type="button">Scores</button>
+      <button id="gallerybtn" class="tb-btn" type="button">Gallery</button>
+      <button id="cambtn" class="tb-btn" type="button" title="Toggle live camera preview (works across menu and every game)">
+        <span class="dot dot-dim" id="cam-dot"></span>
+        <span id="cam-label">Camera</span>
+      </button>
+      <button id="connect" class="tb-btn tb-primary" type="button" title="Connect ESP32 controller">
+        <span class="dot dot-dim" id="esp-dot"></span>
+        <span id="esp-label">Connect ESP32</span>
+      </button>
+      <button id="guidebtn" class="tb-icon" type="button" title="ESP32 setup guide" aria-label="ESP32 setup guide">&#9881;</button>
+      <button id="soundbtn" class="tb-icon" type="button" title="Toggle sound (M)" aria-label="Toggle sound">&#128266;</button>
+      <button id="fsbtn" class="tb-icon" type="button" title="Toggle browser fullscreen" aria-label="Toggle fullscreen">&#x26F6;</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Full-viewport arcade game menu (8 games, 4x2 grid) -->
+    <section id="menu-view" aria-label="Select a game">
+      <div class="menu-head">
+        <span class="menu-eyebrow">AUS IoT Club · Select Cabinet</span>
+        <span id="status" class="menu-status" role="status">Keyboard ready · Connect ESP32 once for all games</span>
+      </div>
+      <div id="cabinet-grid" class="cabinet-grid" role="list"></div>
+      <div class="menu-foot">
+        <span>Arrows / D-pad: Move</span>
+        <span>Enter / Click / ESP32: Play</span>
+        <span>Hold ESP32 click 3s: Pause</span>
+      </div>
+    </section>
+
+    <!-- Canvas games (Quickdraw, Capy Hop, Capy Chomp) + Pause / Over / Pilot -->
+    <canvas id="screen" width="960" height="540" tabindex="0" hidden
             aria-label="IoT Arcade game screen. Use arrow keys and Enter.">Your browser does not support canvas.</canvas>
-      <iframe id="embed" title="Nova Squadron" allow="autoplay; gamepad" hidden></iframe>
-      <section id="guide" aria-labelledby="guide-title" hidden>
-        <header>
-          <h1 id="guide-title">ESP32 setup</h1>
-          <button type="button" id="guide-close">Close</button>
+
+    <!-- Embedded games (Nova Squadron, Spray Wall, Circle, Whack, Pong) & Gallery -->
+    <iframe id="embed" title="Embedded game" allow="autoplay; gamepad; camera" hidden></iframe>
+
+    <!-- Shared High Scores overlay -->
+    <section id="board-view" class="overlay-view" aria-labelledby="board-title" hidden>
+      <div class="overlay-card board-card">
+        <header class="overlay-head">
+          <div>
+            <div class="eyebrow">Combined Leaderboard</div>
+            <h1 id="board-title">HIGH SCORES</h1>
+          </div>
+          <button id="board-close" class="tb-btn" type="button">Back to Menu</button>
+        </header>
+        <div class="board-scroll">
+          <table class="board-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="left">Player</th>
+                <th class="left">ID</th>
+                <th>Quick</th>
+                <th>Hop</th>
+                <th>Nova</th>
+                <th>Chomp</th>
+                <th>Circle</th>
+                <th>Whack</th>
+                <th>Pong</th>
+                <th class="total-col">Total</th>
+              </tr>
+            </thead>
+            <tbody id="board-body"></tbody>
+          </table>
+        </div>
+        <p class="board-note">Each game is scored up to 1000 points (max 7000). Gallery drawings are viewable from the top bar.</p>
+      </div>
+    </section>
+
+    <!-- ESP32 Setup Guide -->
+    <section id="guide" class="overlay-view" aria-labelledby="guide-title" hidden>
+      <div class="overlay-card guide-card">
+        <header class="overlay-head">
+          <div>
+            <div class="eyebrow">Hardware &amp; Wiring</div>
+            <h1 id="guide-title">ESP32 SETUP</h1>
+          </div>
+          <button type="button" id="guide-close" class="tb-btn">Close</button>
         </header>
         <div id="guide-body" tabindex="0">
-          <p class="hint">Scroll with the mouse, arrows or D-pad. On the ESP32, tilt or push the stick to scroll, and click to close.</p>
+          <p class="hint">Flash one sketch for every game. Connect once via <b>Connect ESP32</b> in the top bar — selecting a game automatically switches the ESP32 mode.</p>
 
-          <h2>What you need</h2>
+          <h2>Firmware (All Games)</h2>
+          <p>Download and flash: <code>firmware/iot_arcade_all/iot_arcade_all.ino</code> (<a href="firmware/iot_arcade_all/iot_arcade_all.ino" target="_blank" rel="noopener">direct download</a>).</p>
           <ul>
-            <li>An <b>ESP32</b> board (classic devkit or C3 SuperMini)</li>
-            <li>A <b>KY-023 joystick</b> and an <b>MPU6050 gyro</b> (GY-521)</li>
-            <li><b>Jumper wires</b> and a <b>USB data cable</b> (some cables only charge)</li>
-            <li>A laptop with <b>Bluetooth</b> and <b>Chrome or Edge</b></li>
+            <li><b>Minimal (zero wiring):</b> built-in BOOT button (GPIO0 classic / GPIO9 C3) + built-in LED (GPIO2 / GPIO8).</li>
+            <li><b>Full (no camera needed for any game):</b> KY-023 joystick + optional MPU6050 gyro.</li>
+            <li><b>Optional Spray add-ons:</b> external button on GPIO26, red tracking LED on GPIO25.</li>
           </ul>
 
-          <h2>Wiring</h2>
+          <h2>Wiring (Classic ESP32 &amp; C3 SuperMini)</h2>
           <table>
             <tr><th>Module pin</th><th>Classic ESP32</th><th>C3 SuperMini</th></tr>
             <tr><td>Joystick +5V</td><td>3V3</td><td>3V3</td></tr>
@@ -38,80 +126,52 @@
             <tr><td>Joystick VRx</td><td>34</td><td>0</td></tr>
             <tr><td>Joystick VRy</td><td>35</td><td>1</td></tr>
             <tr><td>Joystick SW</td><td>32</td><td>3</td></tr>
-            <tr><td>Gyro VCC</td><td>3V3</td><td>3V3</td></tr>
-            <tr><td>Gyro GND</td><td>GND</td><td>GND</td></tr>
-            <tr><td>Gyro SDA</td><td>21</td><td>5</td></tr>
-            <tr><td>Gyro SCL</td><td>22</td><td>6</td></tr>
+            <tr><td>Alt spray button</td><td>26 (to GND)</td><td>-</td></tr>
+            <tr><td>Red LED (optional)</td><td>25 (+ resistor)</td><td>-</td></tr>
+            <tr><td>Gyro VCC / GND</td><td>3V3 / GND</td><td>3V3 / GND</td></tr>
+            <tr><td>Gyro SDA / SCL</td><td>21 / 22</td><td>5 / 6</td></tr>
           </table>
           <p class="warn">Power the joystick from 3V3, not 5V, even though its pin says 5V.</p>
 
-          <h2>1. Put the code on the board</h2>
-          <ol>
-            <li>Install the <b>Arduino IDE</b>.</li>
-            <li>File &gt; Preferences &gt; Additional boards manager URLs, paste:<code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
-            <li>Boards Manager: install <b>esp32 by Espressif Systems</b>.</li>
-            <li>Open <code>firmware/iot_arcade_all/iot_arcade_all.ino</code> (one sketch for every game).</li>
-            <li>Choose the board: <b>ESP32 Dev Module</b>, or <b>ESP32C3 Dev Module</b> with <b>USB CDC On Boot</b> enabled.</li>
-            <li>Choose the port and click <b>Upload</b>. If it stays on "Connecting", hold BOOT.</li>
-          </ol>
-
-          <h2>2. Connect to the arcade</h2>
-          <ol>
-            <li>Turn Bluetooth on. Do <b>not</b> pair the board in Windows settings.</li>
-            <li>Click <b>Connect ESP32</b> under the game screen.</li>
-            <li>Pick <b>esp32game</b>, then <b>Pair</b>.</li>
-          </ol>
-
-          <h2>Controls</h2>
+          <h2>Controls per game</h2>
           <table>
-            <tr><th>Where</th><th>Joystick</th><th>Gyro</th></tr>
-            <tr><td>Menus</td><td>push, click</td><td>tilt</td></tr>
-            <tr><td>Quickdraw</td><td>click</td><td>flick</td></tr>
+            <tr><th>Game</th><th>Joystick / Button</th><th>Gyro / Optional</th></tr>
+            <tr><td>Menus</td><td>push + click</td><td>tilt (or tap=next, hold=play)</td></tr>
+            <tr><td>Quickdraw</td><td>click on DRAW</td><td>flick on DRAW</td></tr>
             <tr><td>Capy Hop</td><td>click or push up</td><td>flick</td></tr>
             <tr><td>Nova Squadron</td><td>fly, click to pulse</td><td>tilt, flick to pulse</td></tr>
-            <tr><td>Capy Chomp</td><td>push to steer</td><td>tilt left, right, forward, back</td></tr>
-            <tr><td>Spray / Circle / Whack / Pong</td><td>move reticle, hold click to spray/hit</td><td>tilt reticle, hold click (or optional camera LED)</td></tr>
-          </table>
-          <p>Hold the click for 3 seconds to pause. Keep the stick and board still while connecting: that position becomes the centre.</p>
-
-          <h2>Battery power (optional)</h2>
-          <p class="warn">Never connect a LiPo to the 3V3 pin. A full cell is 4.2 V and can damage the board.</p>
-          <p>Use a <b>TP4056 charger with protection</b>.</p>
-          <p>Classic ESP32 (needs a 5 V boost converter):</p>
-          <pre>LiPo -> TP4056 -> switch -> boost (5 V) -> 5V and GND</pre>
-          <p>C3 SuperMini:</p>
-          <pre>LiPo -> TP4056 -> switch -> 5V and GND</pre>
-          <ul>
-            <li>Set the boost to 5 V with a multimeter before connecting the board.</li>
-            <li>Switch the battery off before plugging in USB, and while charging.</li>
-            <li>Check + and - before connecting.</li>
-            <li>A TP4056 usually charges at 1 A, too fast for cells under 1000 mAh.</li>
-          </ul>
-
-          <h2>If something goes wrong</h2>
-          <table>
-            <tr><th>Problem</th><th>Try</th></tr>
-            <tr><td>No port shows up</td><td>Use a data cable. You may need the CP210x or CH340 driver.</td></tr>
-            <tr><td>esp32game is not listed</td><td>Disconnect other laptops or phones. Only one can connect.</td></tr>
-            <tr><td>Click does nothing</td><td>Check the joystick SW wire.</td></tr>
-            <tr><td>Tilting does nothing</td><td>Check the gyro SDA and SCL wires.</td></tr>
-            <tr><td>LED is on when it should be off</td><td>Flip LED_ACTIVE_LOW.</td></tr>
+            <tr><td>Capy Chomp</td><td>push to steer</td><td>tilt 4-way</td></tr>
+            <tr><td>Spray / Circle / Whack / Pong</td><td>move reticle, hold click</td><td>tilt reticle, or toggle Camera + LED Track</td></tr>
           </table>
         </div>
-      </section>
-    </div>
-    <div id="bar">
-      <button id="menubtn" type="button">&#9776; Menu</button>
-      <button id="connect" type="button">Connect ESP32</button>
-      <span id="status" role="status">Keyboard ready. Press a button on a controller to use it.</span>
-    </div>
+      </div>
+    </section>
+
+    <!-- Persistent Floating Camera Preview PiP (shared across menu & all games) -->
+    <aside id="cam-pip" aria-label="Camera preview" hidden>
+      <div class="pip-head">
+        <span class="pip-title"><span class="dot dot-live"></span><span id="pip-status">CAM LIVE</span></span>
+        <div class="pip-actions">
+          <button id="pip-track" class="pip-chip" type="button" title="Track red LED to aim Spray games">LED Track</button>
+          <button id="pip-size" class="pip-icon" type="button" title="Resize preview">&#x2922;</button>
+          <button id="pip-close" class="pip-icon" type="button" title="Hide camera">&#10005;</button>
+        </div>
+      </div>
+      <div class="pip-body">
+        <video id="cam-video" autoplay playsinline muted></video>
+        <div id="pip-reticle" hidden></div>
+        <div id="pip-msg" hidden></div>
+      </div>
+    </aside>
   </main>
-  <script src="js/input.js?v=20261221a"></script>
-  <script src="js/scores.js?v=20261221a"></script>
-  <script src="js/sound.js?v=20261221a"></script>
-  <script src="js/games.js?v=20261221a"></script>
-  <script src="js/pilot.js?v=20261221a"></script>
-  <script src="js/menu.js?v=20261221a"></script>
-  <script src="js/main.js?v=20261221a"></script>
+
+  <script src="js/input.js?v=20261221b"></script>
+  <script src="js/scores.js?v=20261221b"></script>
+  <script src="js/sound.js?v=20261221b"></script>
+  <script src="js/games.js?v=20261221b"></script>
+  <script src="js/pilot.js?v=20261221b"></script>
+  <script src="js/menu.js?v=20261221b"></script>
+  <script src="js/camera.js?v=20261221b"></script>
+  <script src="js/main.js?v=20261221b"></script>
 </body>
 </html>

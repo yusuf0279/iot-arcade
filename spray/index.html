@@ -651,7 +651,8 @@
 
     /* Embedded inside the main IoT Arcade portal iframe */
     body.embed #btnPilot, body.embed #btnSprayMode, body.embed .game-only,
-    body.embed #btnLeaderboard, body.embed #btnGalleryLink, body.embed #btnToggleDrawer { display: none !important; }
+    body.embed #btnLeaderboard, body.embed #btnGalleryLink, body.embed #btnToggleDrawer,
+    body.embed #btnSound, body.embed #wallHeader { display: none !important; }
     body.embed #drawer { display: none !important; }
     body.embed.mode-game #topControls { display: none !important; }
     body.embed #hintBar { bottom: 14px; }
@@ -2928,6 +2929,15 @@
       } else if (d.type === "stick") {
         state.stickX = Number(d.x) || 0;
         state.stickY = Number(d.y) || 0;
+      } else if (d.type === "sound") {
+        state.soundOn = !!d.on;
+        if (!state.soundOn) updateSprayAudio(false);
+      } else if (d.type === "led") {
+        if (d.detected) {
+          state.cursorX = Math.max(0, Math.min(window.innerWidth, Number(d.x) * window.innerWidth));
+          state.cursorY = Math.max(0, Math.min(window.innerHeight, Number(d.y) * window.innerHeight));
+          state.detected = true;
+        }
       }
     });
 
